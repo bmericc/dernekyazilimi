@@ -3,8 +3,12 @@ window.$ = window.jQuery = $;
 
 import 'inputmask';
 import 'jquery-datetimepicker';
+import DataTable from 'datatables.net-bs5';
 import 'datatables.net-responsive-bs5';
 import languageTR from 'datatables.net-plugins/i18n/tr.mjs';
+
+// ESM imports run before window.jQuery is assigned; register the jQuery bridge explicitly.
+DataTable.use($);
 
 jQuery(function () {
     Inputmask({ "mask": "99999999999" }).mask("national_id");

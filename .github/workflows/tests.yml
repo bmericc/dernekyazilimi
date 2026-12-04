@@ -49,3 +49,9 @@ jobs:
 
       - name: Build assets
         run: npx mix --production
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Test table interactions
+        run: npm run test:frontend
