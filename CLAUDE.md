@@ -35,7 +35,7 @@
 | `bahricanli/tckimlik` | ^1.0.6 | TC Kimlik doğrulama |
 | `bahricanli/netgsm` | ^1.0.3 | SMS gönderimi |
 | `bahricanli/whatsapp-bridge` | ^1.2.1 | WhatsApp entegrasyonu |
-| `bahricanli/eyazisma` | ^0.1 | e-Yazışma Paketi (EYP 2.x, `.eyp`) oluşturma/okuma/doğrulama; imza ve mühür üretmez |
+| `bahricanli/eyazisma` | ^0.3.1 | e-Yazışma Paketi (EYP 2.x, `.eyp`) oluşturma/okuma/doğrulama; imza ve mühür üretmez. Gelen paketin imza ve mührünün sertifika zinciri, iptal durumu (OCSP, `unknown` ya da hata olursa CRL) ve zaman damgası `Modules\Correspondence\Support\SignatureCheck` ile denetlenir; güvenilir kökler ve ara sertifikalar `modules/Correspondence/resources/trusted-roots/`, CRL önbelleği `storage/app/private/correspondence-crl/` (`signatures:refresh-crls`, 6 saatte bir). Kamu SM büyük CRL'i bazı ağlara çok yavaş verir; indirme zaman aşımı 5 dakikadır. Sunucu container'ı `wg0` üzerinden çıkıyorsa TCP MSS clamp gerekir |
 
 ## tckimlik Yapılandırması
 Config dosyası: `config/tckimlik.php`

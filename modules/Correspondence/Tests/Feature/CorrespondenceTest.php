@@ -972,7 +972,7 @@ class CorrespondenceTest extends TestCase
         $this->assertStringStartsWith('%PDF-', Storage::disk('local')->get($document->letterPath()));
         $this->assertSame($package, Storage::disk('local')->get($document->file_path));
 
-        $this->actingAs($owner)->get("/admin/correspondence/incoming/{$document->id}")->assertOk()->assertSee('AYŞE YILMAZ')->assertSee('Paketin yapısı ve özet değerleri geçerli')->assertSee('.eyp indir');
+        $this->actingAs($owner)->get("/admin/correspondence/incoming/{$document->id}")->assertOk()->assertSee('AYŞE YILMAZ')->assertSee('Paketin yapısı ve özet değerleri geçerli')->assertSee('Denetimden geçmedi')->assertSee('güvenilir kökler arasında değil')->assertSee('.eyp indir');
         $this->actingAs($owner)->get("/admin/correspondence/incoming/{$document->id}/file")->assertOk()->assertDownload('gelen.eyp');
 
         // The same package is not registered twice while its record stands.
