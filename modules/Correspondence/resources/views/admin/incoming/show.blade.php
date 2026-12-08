@@ -91,7 +91,31 @@
                         @if (empty($document->findings['errors']))
                             <div class="alert alert-success py-2 small" role="alert">Paketin yapısı ve özet değerleri geçerli.</div>
                         @endif
-                        <p class="text-secondary small mb-0">İmzanın sertifika zinciri ve iptal durumu burada denetlenmez; gerekirse paketi İmzager ile doğrulayın.</p>
+                        @php($checks = $document->findings['signatures'] ?? null)
+                        @if ($checks === null)
+                            <p class="text-secondary small mb-0">İmzanın sertifika zinciri ve iptal durumu denetlenemedi; gerekirse paketi İmzager ile doğrulayın.</p>
+                        @else
+                            @foreach (['signature' => 'İmza', 'seal' => 'Mühür'] as $key => $label)
+                                @continue(empty($checks[$key]))
+                                @if ($checks[$key]['error'])
+                                    <div class="alert alert-danger py-2 small" role="alert">{{ $label }}: {{ $checks[$key]['error'] }}</div>
+                                @endif
+                                @foreach ($checks[$key]['signers'] as $signer)
+                                    <div class="small mb-2">
+                                        <div class="fw-medium">{{ $label }}: {{ $signer['name'] }}
+                                            <span class="badge {{ $signer['valid'] ? 'bg-success' : 'bg-warning text-dark' }}">{{ $signer['valid'] ? 'Sertifika geçerli' : 'Denetimden geçmedi' }}</span>
+                                        </div>
+                                        <div class="text-secondary">{{ $signer['summary'] }} · {{ $signer['issuer'] }}</div>
+                                        @if ($signer['time'])
+                                            <div class="text-secondary">Zaman damgası: {{ \Illuminate\Support\Carbon::parse($signer['time'])->timezone(config('app.timezone'))->format('d.m.Y H:i:s') }}</div>
+                                        @endif
+                                        @foreach ($signer['notes'] as $note)
+                                            <div class="text-warning-emphasis">{{ $note }}</div>
+                                        @endforeach
+                                    </div>
+                                @endforeach
+                            @endforeach
+                        @endif
                     </div>
                 </div>
             @endif

@@ -18,6 +18,9 @@ class Kernel extends ConsoleKernel
         // Birthday greetings and reminders; each is off until turned on in its settings.
         $schedule->command('notices:send')->dailyAt('10:00')->withoutOverlapping();
 
+        // Revocation lists for the signatures of received packages (see SignatureCheck).
+        $schedule->command('signatures:refresh-crls')->everySixHours()->withoutOverlapping();
+
         // Card payments whose payer did not come back from the gateway's page.
         $schedule->command('payments:check-cards')->everyFiveMinutes()->withoutOverlapping();
     }

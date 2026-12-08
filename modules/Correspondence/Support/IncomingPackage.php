@@ -12,15 +12,16 @@ use Modules\Correspondence\Models\LetterRecipient;
 /**
  * What a received e-Yazışma package says about itself: subject, sender,
  * number and date, the letter and its attachments, the findings of the
- * package check and who signed it. The signature is not checked against
- * its certificate chain here.
+ * package check and who signed it. The signature and the seal are checked
+ * against their certificates (see SignatureCheck); the result is kept with
+ * the findings and never blocks registering the document.
  */
 final class IncomingPackage
 {
     /**
      * @param  array<string, mixed>  $details  subject, sender_kind, sender_name, sender_identifier, document_no, document_date
      * @param  array<string, Dosya>  $attachments  name of the attachment => file
-     * @param  array{errors: list<string>, warnings: list<string>}  $findings
+     * @param  array{errors: list<string>, warnings: list<string>, signatures: ?array<string, mixed>}  $findings
      */
     private function __construct(
         public readonly string $documentId,
@@ -73,6 +74,7 @@ final class IncomingPackage
             [
                 'errors' => array_map('strval', $report->hatalar()),
                 'warnings' => array_map('strval', $report->uyarilar()),
+                'signatures' => app(SignatureCheck::class)->check($package),
             ],
             $holder === null ? null : $holder['name'],
         );
