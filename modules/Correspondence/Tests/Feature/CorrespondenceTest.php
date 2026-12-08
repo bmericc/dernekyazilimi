@@ -930,6 +930,7 @@ class CorrespondenceTest extends TestCase
         $this->actingAs($viewer)->get("/admin/correspondence/incoming/{$document->id}")->assertOk()->assertDontSee('Kaydı iptal et');
         $this->actingAs($viewer)->get('/admin/correspondence/incoming/create')->assertForbidden();
         $this->actingAs($viewer)->post("/admin/correspondence/incoming/{$document->id}/cancel", ['cancel_reason' => 'x'])->assertForbidden();
+        $this->actingAs($viewer)->post("/admin/correspondence/incoming/{$document->id}/recheck")->assertForbidden();
 
         $clerk = $this->userWith(['correspondence.view', 'correspondence.incoming']);
         $this->actingAs($clerk)->get('/admin/correspondence/incoming/create')->assertOk()->assertSee('Kaydet ve sayı ver');
@@ -974,6 +975,15 @@ class CorrespondenceTest extends TestCase
 
         $this->actingAs($owner)->get("/admin/correspondence/incoming/{$document->id}")->assertOk()->assertSee('AYŞE YILMAZ')->assertSee('Paketin yapısı ve özet değerleri geçerli')->assertSee('Denetimden geçmedi')->assertSee('güvenilir kökler arasında değil')->assertSee('.eyp indir');
         $this->actingAs($owner)->get("/admin/correspondence/incoming/{$document->id}/file")->assertOk()->assertDownload('gelen.eyp');
+
+        // The check can be asked again; it is stamped with the time it ran.
+        $this->assertNotEmpty($document->findings['signatures']['checked_at']);
+        $this->travel(2)->days();
+        $this->actingAs($owner)->post("/admin/correspondence/incoming/{$document->id}/recheck")->assertSessionHas('success-status');
+        $this->assertNotSame($document->findings['signatures']['checked_at'], $document->fresh()->findings['signatures']['checked_at']);
+        $this->assertSame([], $document->fresh()->findings['errors']);
+        $this->actingAs($owner)->get("/admin/correspondence/incoming/{$document->id}")->assertSee('Yeniden denetle')->assertSee('Denetim:');
+        $this->travelBack();
 
         // The same package is not registered twice while its record stands.
         $this->actingAs($owner)->post('/admin/correspondence/incoming', ['file' => $upload(), 'received_on' => today()->toDateString(), 'channel' => 'kep'])->assertSessionHasErrors('file');

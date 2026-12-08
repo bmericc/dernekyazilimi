@@ -116,6 +116,18 @@
                                 @endforeach
                             @endforeach
                         @endif
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                            @if ($canRegister)
+                                <form method="post" action="{{ route('admin.correspondence.incoming.recheck', $document) }}">
+                                    @csrf
+                                    <button class="btn btn-sm btn-outline-secondary">Yeniden denetle</button>
+                                </form>
+                            @endif
+                            @if (! empty($checks['checked_at']))
+                                <span class="text-secondary small">Denetim: {{ \Illuminate\Support\Carbon::parse($checks['checked_at'])->timezone(config('app.timezone'))->format('d.m.Y H:i') }}</span>
+                            @endif
+                        </div>
+                        <p class="text-secondary small mt-2 mb-0">Sertifikanın geçerliliği imza anına (zaman damgası varsa o), iptal durumu ise denetim anına göre sorulur.</p>
                     </div>
                 </div>
             @endif
