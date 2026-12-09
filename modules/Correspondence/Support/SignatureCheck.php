@@ -25,7 +25,7 @@ class SignatureCheck
     }
 
     /**
-     * @return array{signature: ?array<string, mixed>, seal: ?array<string, mixed>}|null  null when the check itself failed
+     * @return array{signature: ?array<string, mixed>, seal: ?array<string, mixed>, checked_at: string}|null  null when the check itself failed; checked_at is when the revocation status was asked
      */
     public function check(Paket $package): ?array
     {
@@ -33,6 +33,7 @@ class SignatureCheck
             return [
                 'signature' => $package->imza() === null ? null : $this->run($package->imza(), $package->paketOzeti()),
                 'seal' => $package->muhur() === null ? null : $this->run($package->muhur(), (string) $package->nihaiOzet()),
+                'checked_at' => now()->toAtomString(),
             ];
         } catch (Throwable $exception) {
             report($exception);

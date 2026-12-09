@@ -4,6 +4,8 @@ namespace Modules\Correspondence\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Support\TableSort;
+use BahriCanli\EYazisma\Exceptions\EYazismaException;
+use BahriCanli\EYazisma\Paket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +21,7 @@ use Modules\Correspondence\Models\LetterRecipient;
 use Modules\Correspondence\Support\IncomingPackage;
 use Modules\Correspondence\Support\IncomingRegistry;
 use Modules\Correspondence\Support\PackageException;
+use Modules\Correspondence\Support\SignatureCheck;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -142,6 +145,30 @@ class IncomingController extends Controller
         abort_unless($attachment->incoming_id === $incoming->id && Storage::disk('local')->exists($attachment->path), 404);
 
         return Storage::disk('local')->download($attachment->path, $attachment->original_name, ['X-Content-Type-Options' => 'nosniff']);
+    }
+
+    /**
+     * Ask the certificate authorities again. The validity of the certificate is judged
+     * at the time of the signature, but the revocation status is the one of today, so a
+     * revocation that came after the document was registered shows up here.
+     */
+    public function recheck(IncomingDocument $incoming, SignatureCheck $check): RedirectResponse
+    {
+        abort_unless($incoming->isPackage() && Storage::disk('local')->exists($incoming->file_path), 404);
+
+        try {
+            $result = $check->check(Paket::icerikten(Storage::disk('local')->get($incoming->file_path)));
+        } catch (EYazismaException) {
+            $result = null;
+        }
+
+        if ($result === null) {
+            return back()->with('danger-status', 'İmzalar şu an denetlenemedi; biraz sonra yeniden deneyin.');
+        }
+
+        $incoming->forceFill(['findings' => array_merge($incoming->findings ?? [], ['signatures' => $result])])->save();
+
+        return back()->with('success-status', 'İmzaların sertifika denetimi yenilendi.');
     }
 
     /** A registered document is cancelled, not deleted; its number is not given again. */

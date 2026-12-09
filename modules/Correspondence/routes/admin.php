@@ -17,6 +17,7 @@ Route::middleware('permission:correspondence.settings')->group(function () {
 Route::middleware('permission:correspondence.incoming')->group(function () {
     Route::get('/correspondence/incoming/create', [IncomingController::class, 'create'])->name('correspondence.incoming.create');
     Route::post('/correspondence/incoming', [IncomingController::class, 'store'])->name('correspondence.incoming.store');
+    Route::post('/correspondence/incoming/{incoming}/recheck', [IncomingController::class, 'recheck'])->name('correspondence.incoming.recheck');
     Route::post('/correspondence/incoming/{incoming}/cancel', [IncomingController::class, 'cancel'])->name('correspondence.incoming.cancel');
 });
 
