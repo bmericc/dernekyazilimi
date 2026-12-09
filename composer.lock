@@ -6086,23 +6086,25 @@
         },
         {
             "name": "symfony/mailgun-mailer",
-            "version": "v8.1.12",
+            "version": "v8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/mailgun-mailer.git",
-                "reference": "b1ac40aec0fdd6f8d11587b93d14a6b8cb8b98cd"
+                "reference": "ff889b935e79ad414a6bda3d8fab8e343bbb9efc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/mailgun-mailer/zipball/b1ac40aec0fdd6f8d11587b93d14a6b8cb8b98cd",
-                "reference": "b1ac40aec0fdd6f8d11587b93d14a6b8cb8b98cd",
+                "url": "https://api.github.com/repos/symfony/mailgun-mailer/zipball/ff889b935e79ad414a6bda3d8fab8e343bbb9efc",
+                "reference": "ff889b935e79ad414a6bda3d8fab8e343bbb9efc",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.4.1",
-                "symfony/mailer": "^7.4|^8.0"
+                "symfony/deprecation-contracts": "^2.5|^3",
+                "symfony/mailer": "^8.2"
             },
             "require-dev": {
+                "symfony/clock": "^7.4|^8.0",
                 "symfony/http-client": "^7.4|^8.0",
                 "symfony/webhook": "^7.4|^8.0"
             },
@@ -6132,7 +6134,7 @@
             "description": "Symfony Mailgun Mailer Bridge",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/mailgun-mailer/tree/v8.1.12"
+                "source": "https://github.com/symfony/mailgun-mailer/tree/v8.2.0"
             },
             "funding": [
                 {
@@ -6152,7 +6154,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-12T10:29:11+00:00"
+            "time": "2026-11-27T13:28:56+00:00"
         },
         {
             "name": "symfony/mime",
@@ -6673,16 +6675,16 @@
         },
         {
             "name": "symfony/polyfill-mbstring",
-            "version": "v1.43.3",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-mbstring.git",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a"
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/122889ed24dc000165bcbfd77ec412f15cbdfc6a",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a",
+                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/405fab322b57b5de45db8af1b1ef00d2190c8637",
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
                 "shasum": ""
             },
             "require": {
@@ -6734,7 +6736,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.43.3"
+                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -6754,7 +6756,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-28T09:35:49+00:00"
+            "time": "2026-12-05T12:29:41+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
