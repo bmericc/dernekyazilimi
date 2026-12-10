@@ -130,7 +130,16 @@ return [
     'passive' => 'Pasif',
 
     'send_email' => 'Duyuruyu gönüllülere e-posta ile de gönder',
-    'send_test_email' => 'Duyuruyu test grubuna e-posta ile de gönder',
+    'send_test_email' => 'Duyuruyu gönüllü test grubuna e-posta ile de gönder',
+    'sent_to_volunteers' => 'Gönüllülere gönderildi.',
+    'send_email_failed' => 'Gönüllülere e-posta gönderilemedi.',
+    'send_member_email' => 'Duyuruyu üyelere e-posta ile de gönder',
+    'send_test_member_email' => 'Duyuruyu bana (deneme) e-posta ile gönder',
+    'send_test_member_email_success' => 'Deneme e-postası gönderildi.',
+    'send_test_member_email_failed' => 'Deneme e-postası gönderilemedi: :message',
+    'send_member_email_unavailable' => 'Üyelik modülü kapalı olduğu için üyelere gönderilemedi.',
+    'sent_to_members' => 'Bu duyuru üyelere e-posta ile gönderildi.',
+    'sent_to_members_count' => 'Üyelere gönderiliyor (:count alıcı).',
 
     'remove_penguen' => 'Penguen.org.tr epostasını devre dışı bırak',
     'remove_user' => 'Kullanıcıyı kaldır',

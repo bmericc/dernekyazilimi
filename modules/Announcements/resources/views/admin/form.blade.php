@@ -104,13 +104,19 @@
                                 </div>
                             </div>
 
+                            @if ($announcement->exists && $announcement->send_mailing == 1)
+                            <div class="row mb-3">
+                                <label class="col-md-2 col-form-label text-md-end"></label>
+                                <div class="col-md-8 mt-2 text-success">{{ trans("panel.sent_to_volunteers") }}</div>
+                            </div>
+                            @else
                             <div class="row mb-3">
                                 <label for="status" class="col-md-2 col-form-label text-md-end">
                                 </label>
                                 <div class="col-md-8 mt-2">
                                     <div class="form-check form-check-inline">
                                         <label class="form-check-label" for="is_send_email">{{ trans("panel.send_email") }}</label>
-                                        <input class="form-check-input" type="checkbox" id="is_send_email" name="is_send_email" autofocus {{ $announcement->send_mailing == 1 ? 'checked' : '' }}>
+                                        <input class="form-check-input" type="checkbox" id="is_send_email" name="is_send_email">
                                     </div>
 
                                     @error('is_send_email')
@@ -137,6 +143,50 @@
                                     @enderror
                                 </div>
                             </div>
+                            @endif
+
+                            @if ($announcement->exists && $announcement->member_bulk_message_id)
+                            <div class="row mb-3">
+                                <label class="col-md-2 col-form-label text-md-end"></label>
+                                <div class="col-md-8 mt-2 text-success">
+                                    <a href="{{ route('admin.bulk-messages.show', $announcement->member_bulk_message_id) }}">{{ trans("panel.sent_to_members") }}</a>
+                                </div>
+                            </div>
+                            @else
+                            <div class="row mb-3">
+                                <label for="status" class="col-md-2 col-form-label text-md-end">
+                                </label>
+                                <div class="col-md-8 mt-2">
+                                    <div class="form-check form-check-inline">
+                                        <label class="form-check-label" for="is_send_member_email">{{ trans("panel.send_member_email") }}</label>
+                                        <input class="form-check-input" type="checkbox" id="is_send_member_email" name="is_send_member_email">
+                                    </div>
+
+                                    @error('is_send_member_email')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <label for="status" class="col-md-2 col-form-label text-md-end">
+                                </label>
+                                <div class="col-md-8 mt-2">
+                                    <div class="form-check form-check-inline">
+                                        <label class="form-check-label" for="is_send_test_member_email">{{ trans("panel.send_test_member_email") }}</label>
+                                        <input class="form-check-input" type="checkbox" id="is_send_test_member_email" name="is_send_test_member_email">
+                                    </div>
+
+                                    @error('is_send_test_member_email')
+                                    <span class="invalid-feedback" role="alert">
+                                        <strong>{{ $message }}</strong>
+                                    </span>
+                                    @enderror
+                                </div>
+                            </div>
+                            @endif
 
 
                             <div class="separator bottom"><br></div>

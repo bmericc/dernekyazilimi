@@ -2,8 +2,10 @@
 
 namespace Modules\Announcements\Models;
 
+use App\Models\BulkMessage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Announcements extends Model
 {
@@ -11,6 +13,11 @@ class Announcements extends Model
 
     protected $table = 'announcements';
     protected $primaryKey = 'id';
+
+    public function memberBulkMessage(): BelongsTo
+    {
+        return $this->belongsTo(BulkMessage::class, 'member_bulk_message_id');
+    }
 
     public function getCreatedBy() {
         if($this->created_by==0) {
