@@ -15,7 +15,7 @@
     "test:frontend": "playwright test tests/frontend --workers=1 --reporter=line"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@popperjs/core": "^2.11.8",
     "@tabler/core": "^1.8.1",
     "@tabler/icons-webfont": "^3.55.0",
