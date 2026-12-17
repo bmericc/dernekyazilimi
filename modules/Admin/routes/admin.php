@@ -17,6 +17,7 @@ use Modules\Admin\Http\Controllers\PaymentAdminController;
 use Modules\Admin\Http\Controllers\PaymentGatewayController;
 use Modules\Admin\Http\Controllers\DashboardController;
 use Modules\Admin\Http\Controllers\DataDeletionAdminController;
+use Modules\Admin\Http\Controllers\ModuleController;
 use Modules\Admin\Http\Controllers\OrganizationSettingsController;
 use Modules\Admin\Http\Controllers\PhotoReviewController;
 use Modules\Admin\Http\Controllers\ProcessLogController;
@@ -133,6 +134,9 @@ Route::get('/users/{user_id}', [ProfileAdminController::class, 'show'])->name('u
 Route::post('/users/{user_id}', [ProfileAdminController::class, 'update']);
 
 Route::middleware('role:1')->group(function () {
+    Route::get('/settings/modules', [ModuleController::class, 'index'])->name('settings.modules');
+    Route::put('/settings/modules', [ModuleController::class, 'update'])->name('settings.modules.update');
+
     Route::delete('/users/{user_id}', [UserAdminController::class, 'removeUser'])->name('users.destroy');
     Route::patch('/users/{user_id}/owner-role', [UserAdminController::class, 'setOwnerRole'])->name('users.owner-role');
     Route::patch('/users/{user_id}/manager-role', [UserAdminController::class, 'setManagerRole'])->name('users.manager-role');

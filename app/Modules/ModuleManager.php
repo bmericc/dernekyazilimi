@@ -43,6 +43,29 @@ class ModuleManager
         return array_map(fn (array $module) => $module['provider'], $this->modules);
     }
 
+    /**
+     * Configuration of every module, keyed by name.
+     *
+     * @return array<string, array{enabled?: mixed, locked?: bool, provider: class-string, requires?: string[]}>
+     */
+    public function definitions(): array
+    {
+        return $this->modules;
+    }
+
+    /**
+     * Enabled modules that list the given module in "requires".
+     *
+     * @return string[]
+     */
+    public function requiredBy(string $name): array
+    {
+        return array_values(array_filter(
+            $this->enabled,
+            fn ($other) => in_array($name, $this->modules[$other]['requires'] ?? [], true),
+        ));
+    }
+
     public function provider(string $name): string
     {
         return $this->modules[$name]['provider'];

@@ -15,6 +15,13 @@ use Modules\Volunteer\VolunteerServiceProvider;
 return [
 
     /*
+    | Switches saved from the admin panel (Ayarlar > Modüller). Read at boot,
+    | before the database is available, so it is a JSON file; a module listed
+    | there ignores its MODULE_* variable.
+    */
+    'overrides_path' => storage_path('app/modules.json'),
+
+    /*
     |--------------------------------------------------------------------------
     | Modules
     |--------------------------------------------------------------------------

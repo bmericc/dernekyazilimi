@@ -70,6 +70,7 @@ class AdminServiceProvider extends ModuleServiceProvider
         $menu->add('admin', 'settings', 'E-posta şablonları', 'admin.mail-templates', ['mail-templates.manage'], 89);
         $menu->add('admin', 'settings', 'Sıfatlar', 'admin.affiliation-types', ['affiliations.manage'], 90);
         $menu->add('admin', 'settings', 'Roller ve yetkiler', 'admin.roles', ['roles.manage'], 91);
+        $menu->add('admin', 'settings', 'Modüller', 'admin.settings.modules', [1], 94);
         $menu->add('admin', 'settings', 'Silinenler', 'admin.trash', ['trash.restore'], 95);
 
         $menu->label('admin', 'users', 'panel.users', 'users');
