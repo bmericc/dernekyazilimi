@@ -16,7 +16,12 @@ use Modules\Announcements\Models\Announcements;
 use Carbon\Carbon;
 
 use App\Mail\AnnouncementMailing;
+use App\Models\AffiliationType;
+use App\Models\BulkMessage;
+use App\Models\BulkMessageRecipient;
+use App\Support\BulkMessaging;
 use App\Support\HtmlSanitizer;
+use Throwable;
 
 class AnnouncementController extends Controller
 {
@@ -50,7 +55,7 @@ class AnnouncementController extends Controller
         return view('announcements::admin.form', ["announcement" => $announcement]);
     }
 
-    public function postCreate(Request $request) {
+    public function postCreate(Request $request, BulkMessaging $bulk) {
 
        if (! Auth::user()->isOwner()) {
             return Redirect::to(secure_url('/home'))->with("danger-status", trans("panel.unauthorized_process"));
@@ -69,32 +74,18 @@ class AnnouncementController extends Controller
         $announcement->started_at = Carbon::parse($request->get("started_at"))->format("Y-m-d H:i:s");
         $announcement->finished_at = Carbon::parse($request->get("finished_at"))->format("Y-m-d H:i:s");
         $announcement->status = $request->input("status");
-        $announcement->send_mailing = $request->has("is_send_email")?1:0;
         $announcement->created_by = Auth::id();
         $announcement->updated_by = Auth::id();
         $announcement->save();
 
-        $mailing = false;
-        if($request->has("is_send_email")) {
-            $mailing = true;
-            $tomail = config('announcements.mailing_list');
-        }
-        elseif($request->has("is_send_test_email")) {
-            $mailing = true;
-            $tomail = config('announcements.test_mailing_list');
-        }
+        $notes = array_filter([
+            $this->sendToVolunteers($announcement, $request),
+            $this->sendToMembers($announcement, $request, $bulk),
+        ]);
 
-        if($mailing && $tomail) {
-            $data = (object) [
-                "subject" => $announcement->subject,
-                "content" => $announcement->detail
-            ];
+        $status = trim(trans("panel.save_announcement_success").' '.implode(' ', $notes));
 
-            $result = Mail::to($tomail)->send(new AnnouncementMailing($data));
-        }
-
-
-        return Redirect::route('admin.announcements')->with("success-status", trans("panel.save_announcement_success"));
+        return Redirect::route('admin.announcements')->with("success-status", $status);
     }
 
     public function getList() {
@@ -115,7 +106,7 @@ class AnnouncementController extends Controller
         return view('announcements::admin.form', ["announcement" => $announcement]);
     }
 
-    public function postEdit(Request $request, $id) {
+    public function postEdit(Request $request, $id, BulkMessaging $bulk) {
 
        if (! Auth::user()->isOwner()) {
             return Redirect::to(secure_url('/home'))->with("danger-status", trans("panel.unauthorized_process"));
@@ -134,31 +125,134 @@ class AnnouncementController extends Controller
         $announcement->started_at = Carbon::parse($request->get("started_at"))->format("Y-m-d H:i:s");
         $announcement->finished_at = Carbon::parse($request->get("finished_at"))->format("Y-m-d H:i:s");
         $announcement->status = $request->input("status");
-        $announcement->send_mailing = $request->has("is_send_email")?1:0;
         $announcement->updated_by = Auth::id();
         $announcement->save();
 
-        $mailing = false;
-        if($request->has("is_send_email")) {
-            $mailing = true;
-            $tomail = config('announcements.mailing_list');
-        }
-        elseif($request->has("is_send_test_email")) {
-            $mailing = true;
-            $tomail = config('announcements.test_mailing_list');
-        }
+        $notes = array_filter([
+            $this->sendToVolunteers($announcement, $request),
+            $this->sendToMembers($announcement, $request, $bulk),
+        ]);
 
-        if($mailing && $tomail) {
-            $data = (object) [
-                "subject" => $announcement->subject,
-                "content" => $announcement->detail
-            ];
+        $status = trim(trans("panel.save_announcement_success").' '.implode(' ', $notes));
 
-            $result = Mail::to($tomail)->send(new AnnouncementMailing($data));
-        }
-
-        return Redirect::route('admin.announcements')->with("success-status", trans("panel.save_announcement_success"));
+        return Redirect::route('admin.announcements')->with("success-status", $status);
     }
 
+    /**
+     * Mailgun volunteer list, or its test list; only once per announcement.
+     * The claim (`send_mailing` 0/null → 1) runs through the query builder,
+     * not $announcement->update(), because the model has no $fillable —
+     * and it doubles as the guard against a double-submit sending twice.
+     *
+     * @return ?string  a note for the save confirmation
+     */
+    private function sendToVolunteers(Announcements $announcement, Request $request): ?string
+    {
+        $tomail = null;
+        if ($request->has("is_send_email")) {
+            $tomail = config('announcements.mailing_list');
+        } elseif ($request->has("is_send_test_email")) {
+            $tomail = config('announcements.test_mailing_list');
+        } else {
+            return null;
+        }
 
+        if (! $tomail) {
+            return null;
+        }
+
+        if ($request->has("is_send_email")) {
+            $claimed = Announcements::whereKey($announcement->id)
+                ->where(fn ($q) => $q->whereNull('send_mailing')->orWhere('send_mailing', 0))
+                ->update(['send_mailing' => 1]);
+
+            if (! $claimed) {
+                return null; // already sent on an earlier save
+            }
+            $announcement->send_mailing = 1;
+        }
+
+        try {
+            Mail::to($tomail)->send(new AnnouncementMailing((object) [
+                "subject" => $announcement->subject,
+                "content" => $announcement->detail,
+            ]));
+        } catch (Throwable $e) {
+            report($e);
+
+            return trans("panel.send_email_failed");
+        }
+
+        return $request->has("is_send_email") ? trans("panel.sent_to_volunteers") : null;
+    }
+
+    /**
+     * Members who consented to e-mail (App\Support\BulkMessaging, criterion
+     * affiliation=member). The bulk message id is claimed through the query
+     * builder before start() runs, so a double-submit can start it at most
+     * once and a later edit never re-sends it. "Test" sends once to the
+     * signed-in manager instead, outside any BulkMessage row.
+     *
+     * @return ?string  a note for the save confirmation
+     */
+    private function sendToMembers(Announcements $announcement, Request $request, BulkMessaging $bulk): ?string
+    {
+        $note = $request->has("is_send_test_member_email") ? $this->testToMember($announcement, $bulk) : null;
+
+        if (! $request->has("is_send_member_email") || $announcement->member_bulk_message_id) {
+            return $note;
+        }
+
+        if (! AffiliationType::where('key', 'member')->exists()) {
+            // No "member" affiliation type: the Membership module isn't on, so
+            // the audience query below would resolve to every contact instead.
+            return trans("panel.send_member_email_unavailable");
+        }
+
+        $message = BulkMessage::create([
+            'channels' => ['email'],
+            'criteria' => ['affiliation' => ['member']],
+            'informational' => true,
+            'subject' => $announcement->subject,
+            'body' => $announcement->detail,
+            'created_by' => Auth::id(),
+        ]);
+
+        $claimed = Announcements::whereKey($announcement->id)->whereNull('member_bulk_message_id')
+            ->update(['member_bulk_message_id' => $message->id]);
+
+        if (! $claimed) {
+            $message->delete(); // already sent on an earlier save
+
+            return $note;
+        }
+
+        $count = $bulk->start($message, Auth::id());
+        $this->set_log('other', "Duyuru üyelere gönderildi: {$announcement->subject} (bulk mesaj #{$message->id}, {$count} alıcı)");
+
+        return trans('panel.sent_to_members_count', ['count' => $count]);
+    }
+
+    private function testToMember(Announcements $announcement, BulkMessaging $bulk): ?string
+    {
+        $user = Auth::user();
+
+        $message = new BulkMessage([
+            'subject' => $announcement->subject,
+            'body' => $announcement->detail,
+            'informational' => true,
+        ]);
+
+        $recipient = new BulkMessageRecipient(['email' => $user->email]);
+        $recipient->setRelation('contact', $user->contact);
+        $recipient->email_status = BulkMessageRecipient::PENDING;
+
+        try {
+            $bulk->deliver($message, $recipient);
+        } catch (Throwable $e) {
+            return trans("panel.send_test_member_email_failed", ['message' => $e->getMessage()]);
+        }
+
+        return trans("panel.send_test_member_email_success");
+    }
 }
