@@ -8,7 +8,7 @@
         "php": "^8.4",
         "bacon/bacon-qr-code": "^3.0",
         "bahricanli/eyazisma": "^0.3.1",
-        "bahricanli/netgsm": "^1.0.3",
+        "bahricanli/netgsm": "^1.1",
         "bahricanli/tckimlik": "^1.0.6",
         "bahricanli/whatsapp-bridge": "^1.2.1",
         "doctrine/dbal": "^4.0",

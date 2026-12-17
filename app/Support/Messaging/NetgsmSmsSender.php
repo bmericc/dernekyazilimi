@@ -9,7 +9,8 @@ use RuntimeException;
 
 class NetgsmSmsSender implements SmsSender
 {
-    // NetGSM XML API result codes; 00, 01 and 02 mean the message was accepted.
+    // NetGSM result codes; 00, 01 and 02 mean the message was accepted. The v3 API
+    // reports its own codes (REJECTED_HEADER, INVALID_RECIPIENT, ...) with a message.
     private const ERRORS = [
         '20' => 'mesaj metni hatalı ya da çok uzun',
         '30' => 'geçersiz kullanıcı adı/parola, API erişim izni yok ya da sunucu IP adresi izinli değil',
@@ -30,7 +31,7 @@ class NetgsmSmsSender implements SmsSender
         $code = trim((string) $response->statusCode());
 
         if (! in_array($code, ['00', '01', '02'], true)) {
-            throw new RuntimeException('NetGSM SMS gönderilemedi ('.($code ?: 'boş yanıt').'): '.(self::ERRORS[$code] ?? 'bilinmeyen hata'));
+            throw new RuntimeException('NetGSM SMS gönderilemedi ('.($code ?: 'boş yanıt').'): '.(self::ERRORS[$code] ?? ($response->message() ?: 'bilinmeyen hata')));
         }
     }
 }

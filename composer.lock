@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f5db217f9b1a2c38330093ae28a6ce30",
+    "content-hash": "135bc44be0e67ef478766e7663d32760",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -136,20 +136,20 @@
         },
         {
             "name": "bahricanli/netgsm",
-            "version": "1.0.3",
+            "version": "1.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bahricanli/netgsm.git",
-                "reference": "bff7aa5f8569a6ef23ebf9effdebfe62268cadbd"
+                "reference": "33da062bf28b0f9b3895045060c7e9225f439014"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bahricanli/netgsm/zipball/bff7aa5f8569a6ef23ebf9effdebfe62268cadbd",
-                "reference": "bff7aa5f8569a6ef23ebf9effdebfe62268cadbd",
+                "url": "https://api.github.com/repos/bahricanli/netgsm/zipball/33da062bf28b0f9b3895045060c7e9225f439014",
+                "reference": "33da062bf28b0f9b3895045060c7e9225f439014",
                 "shasum": ""
             },
             "require": {
-                "bahricanli/netgsm-php": "^1.0",
+                "bahricanli/netgsm-php": "^1.1",
                 "illuminate/notifications": "^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0",
                 "illuminate/queue": "^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0",
                 "illuminate/support": "^8.0 || ^9.0 || ^10.0 || ^11.0 || ^12.0 || ^13.0",
@@ -197,31 +197,30 @@
             "description": "Sends SMS using Netgsm API",
             "homepage": "https://github.com/bahricanli/netgsm",
             "support": {
-                "source": "https://github.com/bahricanli/netgsm/tree/1.0.3"
+                "source": "https://github.com/bahricanli/netgsm/tree/1.1.1"
             },
-            "time": "2026-08-25T11:58:59+00:00"
+            "time": "2026-12-17T13:17:53+00:00"
         },
         {
             "name": "bahricanli/netgsm-php",
-            "version": "1.0.1",
+            "version": "1.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bahricanli/netgsm-php.git",
-                "reference": "a3bae37ecb17207cb5b68985ba869ed8c67cf3dc"
+                "reference": "72d62499fe2a2c39682dca39410ad97fb728ceae"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bahricanli/netgsm-php/zipball/a3bae37ecb17207cb5b68985ba869ed8c67cf3dc",
-                "reference": "a3bae37ecb17207cb5b68985ba869ed8c67cf3dc",
+                "url": "https://api.github.com/repos/bahricanli/netgsm-php/zipball/72d62499fe2a2c39682dca39410ad97fb728ceae",
+                "reference": "72d62499fe2a2c39682dca39410ad97fb728ceae",
                 "shasum": ""
             },
             "require": {
                 "guzzlehttp/guzzle": "~7.0",
-                "php": ">=5.6.4"
+                "php": ">=7.2"
             },
             "require-dev": {
-                "mockery/mockery": "^0.9.5",
-                "phpunit/phpunit": "4.*"
+                "phpunit/phpunit": "^8.5 || ^9.6"
             },
             "type": "library",
             "autoload": {
@@ -250,9 +249,9 @@
             "description": "A PHP client library for Netgsm API",
             "homepage": "https://github.com/bahricanli/netgsm",
             "support": {
-                "source": "https://github.com/bahricanli/netgsm-php/tree/1.0.1"
+                "source": "https://github.com/bahricanli/netgsm-php/tree/1.1.1"
             },
-            "time": "2023-04-04T13:48:52+00:00"
+            "time": "2026-12-17T13:19:09+00:00"
         },
         {
             "name": "bahricanli/tckimlik",
@@ -10381,5 +10380,5 @@
         "ext-intl": "8.4.25",
         "ext-gd": "8.4.25"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }
