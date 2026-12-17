@@ -33,7 +33,7 @@
 | Paket | Versiyon | Notlar |
 |---|---|---|
 | `bahricanli/tckimlik` | ^1.0.6 | TC Kimlik doğrulama |
-| `bahricanli/netgsm` | ^1.0.3 | SMS gönderimi |
+| `bahricanli/netgsm` | ^1.1 | SMS gönderimi. NetGSM SMS API v3 (HTTPS, Bearer token): `services.netgsm.client = 'v3'`, `.env`'de `NETGSM_API_KEY` (Abonelik İşlemleri → Alt Kullanıcı Hesapları → API Anahtarı) ve `NETGSM_ORGINATOR` (kayıtlı gönderici, büyük/küçük harf duyarlı); token önbellekte tutulur. Eski HTTP/XML (kullanıcı kodu + parola) API'si NetGSM tarafından kapatılıyor |
 | `bahricanli/whatsapp-bridge` | ^1.2.1 | WhatsApp entegrasyonu |
 | `bahricanli/eyazisma` | ^0.3.1 | e-Yazışma Paketi (EYP 2.x, `.eyp`) oluşturma/okuma/doğrulama; imza ve mühür üretmez. Gelen paketin imza ve mührünün sertifika zinciri, iptal durumu (OCSP, `unknown` ya da hata olursa CRL) ve zaman damgası `Modules\Correspondence\Support\SignatureCheck` ile denetlenir; güvenilir kökler ve ara sertifikalar `modules/Correspondence/resources/trusted-roots/`, CRL önbelleği `storage/app/private/correspondence-crl/` (`signatures:refresh-crls`, 6 saatte bir). Kamu SM büyük CRL'i bazı ağlara çok yavaş verir; indirme zaman aşımı 5 dakikadır. Sunucu container'ı `wg0` üzerinden çıkıyorsa TCP MSS clamp gerekir |
 

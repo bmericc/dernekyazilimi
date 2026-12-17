@@ -31,12 +31,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // NetGSM SMS API v3 (HTTPS, Bearer token); the token is fetched with the API key.
+    // NetGSM SMS API v3 (HTTPS, Bearer token; the token is fetched with the API key).
     'netgsm' => [
-        'base_url'   => env('NETGSM_BASE_URL', 'https://ext-api.netgsm.com.tr'),
-        'auth_url'   => env('NETGSM_AUTH_URL', 'https://ext-api.netgsm.com.tr'),
+        'client'     => 'v3',
         'api_key'    => env('NETGSM_API_KEY'),
-        'originator' => env('NETGSM_ORGINATOR'), // Sender name (msgheader), exactly as registered.
+        'originator' => env('NETGSM_ORGINATOR'), // Sender name, exactly as registered.
         'timeout'    => 30,
     ],
 
