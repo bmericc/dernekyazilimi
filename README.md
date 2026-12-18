@@ -13,7 +13,13 @@ Laravel ile geliştirilmektedir.
 
 ## Hızlı kurulum
 
-Kurulum aşamaları [[Install](INSTALLING.md)].
+Sunucuda yalnızca [`public/install.php`](public/install.php) dosyası yeterlidir; kurulumu tarayıcıdaki sihirbaz yapar:
+
+1. Web sunucusunun belge kökünü bir `public/` klasörüne bağlayın ve `install.php` dosyasını oraya koyun. Web sunucusunun kullanıcısı bu klasörün **bir üstüne** yazabilmelidir.
+2. Tarayıcıdan `https://alanadi/install.php` adresini açın. Kurulum anahtarı `public/`'in bir üstündeki `.install/key` dosyasındadır.
+3. Sihirbaz uygulamayı GitHub'dan indirip açar, `composer install` çalıştırır (sunucuda composer yoksa `composer.phar`'ı kendisi indirir ve imzasını doğrular), `.env`'i yazar, veritabanını kurar, modülleri açar ve ilk Sahip hesabını oluşturur. Bitince kendini siler.
+
+Gereksinimler: PHP 8.4 (web ve komut satırı), MySQL, `intl`, `gd`, `pdo_mysql`, `mbstring`, `openssl`, `curl`, `fileinfo`; sihirbaz bunları denetler. Ayrıntılar ve elle kurulum için [[Install](INSTALLING.md)].
 
 ## Katkıda bulunanlar
 
