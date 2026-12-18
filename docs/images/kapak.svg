@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9ed96"/><stop offset="0.5" stop-color="#8fae5a"/>
+      <stop offset="1" stop-color="#173e33"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#173e33" stroke-opacity="0.045"/></pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#f8f9f4"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect x="70" y="80" width="8" height="200" rx="4" fill="url(#bar)"/>
+
+  <!-- logo mark + label -->
+  <g transform="translate(100,92)">
+    <rect x="0" y="0" width="34" height="36" rx="10" fill="#173e33"/>
+    <text x="15" y="29" text-anchor="middle" font-size="31" font-weight="700" fill="#f8f9f4">d</text>
+    <circle cx="28" cy="8" r="4" fill="#d9ed96"/>
+  </g>
+  <text x="148" y="118" font-size="22" font-weight="700" fill="#173e33" letter-spacing="2">DERNEK YAZILIMI</text>
+  <text x="100" y="185" font-size="52" font-weight="800" fill="#173e33">LKD'nin portalı artık</text>
+  <text x="100" y="250" font-size="52" font-weight="800" fill="#173e33">her derneğin olabilir.</text>
+  <text x="100" y="300" font-size="22" fill="#53655d">Ücretsiz · açık kaynak · kendi sunucunuza kurun, kodu istediğiniz gibi düzenleyin</text>
+
+  <!-- membership flow -->
+  <g>
+    <rect x="100" y="370" width="520" height="178" rx="18" fill="#ffffff" stroke="#dce3d8"/>
+    <text x="124" y="404" font-size="14" font-weight="700" fill="#53655d" letter-spacing="1.5">ÜYELİK BAŞVURUSU</text>
+
+    <circle cx="140" cy="450" r="14" fill="#173e33"/>
+    <text x="140" y="456" text-anchor="middle" font-size="15" font-weight="700" fill="#d9ed96">✓</text>
+    <text x="140" y="488" text-anchor="middle" font-size="14" fill="#173e33">Başvuru</text>
+    <rect x="158" y="448" width="52" height="4" rx="2" fill="#173e33"/>
+
+    <circle cx="228" cy="450" r="14" fill="#173e33"/>
+    <text x="228" y="456" text-anchor="middle" font-size="15" font-weight="700" fill="#d9ed96">✓</text>
+    <text x="228" y="488" text-anchor="middle" font-size="14" fill="#173e33">Referans</text>
+    <rect x="246" y="448" width="52" height="4" rx="2" fill="#173e33"/>
+
+    <circle cx="316" cy="450" r="14" fill="#173e33"/>
+    <text x="316" y="456" text-anchor="middle" font-size="15" font-weight="700" fill="#d9ed96">✓</text>
+    <text x="316" y="488" text-anchor="middle" font-size="14" fill="#173e33">Giriş aidatı</text>
+    <rect x="334" y="448" width="52" height="4" rx="2" fill="#d9ed96"/>
+
+    <circle cx="404" cy="450" r="14" fill="#d9ed96" stroke="#173e33" stroke-width="2"/>
+    <text x="404" y="456" text-anchor="middle" font-size="14" font-weight="700" fill="#173e33">4</text>
+    <text x="404" y="488" text-anchor="middle" font-size="14" font-weight="700" fill="#173e33">Karar</text>
+    <rect x="422" y="448" width="52" height="4" rx="2" fill="#dce3d8"/>
+
+    <circle cx="492" cy="450" r="14" fill="#f8f9f4" stroke="#c4cfbd" stroke-width="2"/>
+    <text x="492" y="456" text-anchor="middle" font-size="14" fill="#53655d">5</text>
+    <text x="492" y="488" text-anchor="middle" font-size="14" fill="#53655d">Üye</text>
+
+    <rect x="124" y="508" width="472" height="1" fill="#e6ebe0"/>
+    <text x="124" y="533" font-size="15" fill="#53655d">Her adım kayıtlı, her bildirim şablonlu.</text>
+  </g>
+
+  <!-- dashboard card -->
+  <g>
+    <rect x="720" y="340" width="410" height="220" rx="18" fill="#ffffff" stroke="#dce3d8"/>
+    <circle cx="800" cy="420" r="44" fill="none" stroke="#e8efd6" stroke-width="10"/>
+    <circle cx="800" cy="420" r="44" fill="none" stroke="#173e33" stroke-width="10" stroke-linecap="round"
+            stroke-dasharray="241 277" transform="rotate(-90 800 420)"/>
+    <text x="800" y="430" text-anchor="middle" font-size="26" font-weight="800" fill="#173e33">%87</text>
+    <text x="800" y="492" text-anchor="middle" font-size="14" fill="#53655d">Aidat tahsilatı</text>
+
+    <g font-size="15" font-weight="600">
+      <text x="880" y="384" fill="#53655d" font-weight="500" font-size="14">Aktif üye</text>
+      <text x="1110" y="384" text-anchor="end" fill="#173e33">1.248</text>
+      <text x="880" y="414" fill="#53655d" font-weight="500" font-size="14">Bu ay bağış</text>
+      <text x="1110" y="414" text-anchor="end" fill="#173e33">₺18.400</text>
+      <text x="880" y="444" fill="#53655d" font-weight="500" font-size="14">Bekleyen başvuru</text>
+      <text x="1110" y="444" text-anchor="end" fill="#8a5a00">7</text>
+    </g>
+    <g font-size="14" font-weight="600" text-anchor="middle">
+      <rect x="744" y="508" width="84" height="32" rx="16" fill="#e8efd6"/><text x="786" y="529" fill="#173e33">Kart</text>
+      <rect x="836" y="508" width="84" height="32" rx="16" fill="#e8efd6"/><text x="878" y="529" fill="#173e33">Havale</text>
+      <rect x="928" y="508" width="84" height="32" rx="16" fill="#f1ece0"/><text x="970" y="529" fill="#7a5a1f">SMS</text>
+      <rect x="1020" y="508" width="92" height="32" rx="16" fill="#eceaf3"/><text x="1066" y="529" fill="#4a4272">E-posta</text>
+    </g>
+    <text x="1130" y="333" text-anchor="end" font-size="12" fill="#8a9a86">örnek veri</text>
+  </g>
+  <text x="1130" y="600" text-anchor="end" font-size="18" fill="#53655d">bahri.info</text>
+</svg>
