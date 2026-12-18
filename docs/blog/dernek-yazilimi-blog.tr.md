@@ -46,7 +46,7 @@ Daha önce Fonzip kullanıyorsanız kişileri, üyelikleri, aidat ve bağış ka
 
 Dernek Yazılımı'nı kendiniz kurmak istediğiniz sürece ücretsiz indirip kurabilirsiniz. Kaynak kodu GPLv3 lisansıyla açık, dilediğiniz gibi inceleyip derneğinize göre düzenleyebilirsiniz. Verileriniz sizin sunucunuzda duruyor. Bir firmanın fiyat politikasına ya da kapanma kararına bağlı kalmıyorsunuz.
 
-Bunun bir karşılığı da var: kurulum, yedekleme ve güncellemeler sizin sorumluluğunuzda. Kurulumu kendiniz yapmak istemiyorsanız ücretli bir kurulum hizmeti de sunuyorum. Yazılımın kendisi yine ücretsiz, ödediğiniz şey kurulum emeği.
+Bunun bir karşılığı da var: kurulum, yedekleme ve güncellemeler sizin sorumluluğunuzda. Kurulumu kendiniz yapmak istemiyorsanız [Kale Host üzerinden ücretli kurulum hizmeti](https://www.kalehost.net/dernek-yazilimi) de veriyoruz. Yazılımın kendisi yine ücretsiz, ödediğiniz şey kurulum emeği.
 
 Dernek adı, e-posta adresleri ya da logo kodun içine gömülü değil, kurum ayarlarından geliyor. Bu yüzden LKD'ye özgü olmayan her şey, başka bir dernekte ayar değiştirilerek kullanılabiliyor.
 
@@ -75,7 +75,7 @@ Kaynak kodları GitHub'da:
 
 **https://github.com/dernekyazilimi/dernekyazilimi**
 
-Kurulum hizmeti için ya da sorularınız için bana ulaşabilirsiniz.
+Kurulum hizmeti için [kalehost.net/dernek-yazilimi](https://www.kalehost.net/dernek-yazilimi) adresine bakabilir, sorularınız için bana ulaşabilirsiniz.
 
 ---
 
