@@ -2,13 +2,15 @@
 /**
  * Portal kurulum sihirbazı. Laravel'e bağımlı değildir, düz PHP'dir.
  *
- * Kullanım: web sunucusunun belge kökünü bu klasöre (public/) bağlayın, gerisini
- * tarayıcıdan bu sayfa yapar: uygulamayı GitHub'dan indirir, bir üst klasöre açar,
- * `composer install` çalıştırır, .env'i yazar, veritabanını kurar, ilk Sahip
+ * Kullanım: bu dosyayı belge köküne koyun (`public/` ya da paylaşımlı hostingdeki
+ * `public_html`), gerisini tarayıcıdan bu sayfa yapar: uygulamayı GitHub'dan indirir,
+ * açar, `composer install` çalıştırır, .env'i yazar, veritabanını kurar, ilk Sahip
  * hesabını açar. Bitince kilit koyar ve kendini siler.
  *
- * Sunucuda yalnızca bu dosya (ve istenirse bir .htaccess) bulunması yeterlidir;
- * web sunucusunun kullanıcısı bu klasörün BİR ÜSTÜNE yazabilmelidir.
+ * Dosya düzeni (aşağıdaki $MODE): klasör adı `public` ise uygulama bir üstüne açılır;
+ * değilse (public_html) uygulama ev dizinine (~/portal) açılır ve public/ içeriği
+ * belge köküne konur; ev dizinine yazılamıyorsa belge kökündeki portal-core/ içine
+ * açılır ve .htaccess ile kapatılır.
  */
 
 if (PHP_VERSION_ID < 70200) {
@@ -19,9 +21,44 @@ if (PHP_VERSION_ID < 70200) {
 const REPO = 'dernekyazilimi/dernekyazilimi';
 const MIN_PHP_ID = 80400;
 
-$ROOT = realpath(__DIR__.'/..');
-$STATE = $ROOT.'/.install';
-$LOCK = $ROOT.'/storage/app/installed';
+/*
+ * Dosya düzeni. Üç durum vardır:
+ *  - classic: bu dosya bir `public/` klasöründedir; uygulama bir üstüne açılır.
+ *  - shared:  belge kökü `public_html` gibi başka bir adlı klasördür; uygulama onun
+ *             yanına (ev dizinine, ör. ~/portal) açılır, public/ içeriği belge köküne konur
+ *             ve index.php yolları ona göre değiştirilir.
+ *  - inside:  belge kökünün bir üstüne yazılamıyorsa uygulama belge kökündeki
+ *             `portal-core/` içine açılır ve .htaccess ile kapatılır (daha zayıf koruma).
+ */
+$PUBLIC = realpath(__DIR__);
+$PARENT = dirname($PUBLIC);
+$ROOT = null;
+$MODE = 'classic';
+$APP_REL = '';
+if (basename($PUBLIC) === 'public') {
+    $ROOT = $PARENT;
+} elseif (is_writable($PARENT)) {
+    $MODE = 'shared';
+    foreach (['portal', 'portal-app', 'dernek-portal'] as $name) {
+        $dir = $PARENT.'/'.$name;
+        $usable = ! file_exists($dir)
+            || (is_dir($dir) && (is_dir($dir.'/.install') || is_file($dir.'/artisan') || count(array_diff(scandir($dir), ['.', '..'])) === 0));
+        if ($usable) {
+            $ROOT = $dir;
+            $APP_REL = '/../'.$name;
+            break;
+        }
+    }
+} elseif (is_writable($PUBLIC)) {
+    $MODE = 'inside';
+    $ROOT = $PUBLIC.'/portal-core';
+    $APP_REL = '/portal-core';
+}
+if ($ROOT !== null && $MODE !== 'classic' && ! is_dir($ROOT) && ! @mkdir($ROOT, 0775, true)) {
+    $ROOT = null;
+}
+$STATE = $ROOT !== null ? $ROOT.'/.install' : null;
+$LOCK = $ROOT !== null ? $ROOT.'/storage/app/installed' : null;
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -251,6 +288,18 @@ function merge_move($src, $dst, $skip = [])
     }
 }
 
+/** index.php içindeki `__DIR__.'/../` yollarını uygulama klasörüne çevirir (belge kökü uygulamanın dışındaysa). */
+function patch_index($file, $rel)
+{
+    $s = (string) @file_get_contents($file);
+    $n = str_replace("__DIR__.'/../", "__DIR__.'".$rel.'/', $s, $count);
+    if ($count < 2 || file_put_contents($file, $n) === false) {
+        return false;
+    }
+
+    return true;
+}
+
 function env_value($v)
 {
     $v = (string) $v;
@@ -305,8 +354,12 @@ if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(16));
 }
 
-$installed = is_file($LOCK);
-$root_writable = is_writable($ROOT);
+$installed = $LOCK !== null && is_file($LOCK);
+$root_writable = $ROOT !== null && is_writable($ROOT);
+
+if ($root_writable && $MODE === 'inside' && ! is_file($ROOT.'/.htaccess')) {
+    file_put_contents($ROOT.'/.htaccess', "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n    Order deny,allow\n    Deny from all\n</IfModule>\n");
+}
 
 if ($installed) {
     $removed = @unlink(__FILE__);
@@ -319,7 +372,7 @@ if ($installed) {
 if ($root_writable && ! is_dir($STATE)) {
     @mkdir($STATE, 0700, true);
 }
-$KEYFILE = $STATE.'/key';
+$KEYFILE = $STATE !== null ? $STATE.'/key' : '';
 if ($root_writable && is_dir($STATE) && ! is_file($KEYFILE)) {
     file_put_contents($KEYFILE, bin2hex(random_bytes(8)));
     @chmod($KEYFILE, 0600);
@@ -337,7 +390,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($a === 'auth') {
         $given = trim(isset($_POST['key']) ? $_POST['key'] : '');
-        $real = is_file($KEYFILE) ? trim(file_get_contents($KEYFILE)) : '';
+        $real = $KEYFILE !== '' && is_file($KEYFILE) ? trim(file_get_contents($KEYFILE)) : '';
         usleep(400000);
         if ($real !== '' && hash_equals($real, $given)) {
             $_SESSION['auth'] = true;
@@ -350,7 +403,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         out(['ok' => false, 'error' => 'Önce kurulum anahtarını girin.'], 401);
     }
     if (! $root_writable) {
-        out(['ok' => false, 'error' => 'Üst klasöre yazılamıyor.'], 500);
+        out(['ok' => false, 'error' => 'Uygulama klasörüne yazılamıyor.'], 500);
     }
 
     $custom = isset($_POST['php']) ? trim($_POST['php']) : (isset($_SESSION['php']) ? $_SESSION['php'] : '');
@@ -361,7 +414,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $items[] = ['label' => $label, 'ok' => (bool) $ok, 'note' => $note, 'fatal' => $fatal];
         };
         $add('Web sunucusunun PHP sürümü (8.4+)', PHP_VERSION_ID >= MIN_PHP_ID, 'Şu an: '.PHP_VERSION.'. Siteyi 8.4 ile sunacak şekilde ayarlayın.');
-        $add('Üst klasöre yazılabiliyor', true, $ROOT);
+        $layouts = [
+            'classic' => 'Uygulama public/ klasörünün bir üstüne kurulacak: ',
+            'shared' => 'Belge kökü ('.basename($PUBLIC).') ayrı; uygulama yanına kurulacak, public dosyaları belge köküne konacak: ',
+        ];
+        $add('Uygulama klasörüne yazılabiliyor', true, (isset($layouts[$MODE]) ? $layouts[$MODE] : 'Belge kökünün bir üstüne yazılamıyor; uygulama belge kökü içine kurulacak: ').$ROOT);
+        if ($MODE === 'inside') {
+            $add('Uygulama belge kökünün dışında', false, 'Koruma yalnız .htaccess ile sağlanır (Apache/LiteSpeed). Nginx kullanıyorsanız portal-core/ klasörünü kapatmak sizin işinizdir; mümkünse ev dizinine yazma izni verin ve sihirbazı yeniden açın.', false);
+        }
         $add('Komut çalıştırma (proc_open/exec)', can_run(), 'composer ve artisan için gerekir.');
         $add('Dosya indirme (curl veya allow_url_fopen)', function_exists('curl_init') || ini_get('allow_url_fopen'), '');
         $add('Phar (arşiv açma)', class_exists('PharData') && extension_loaded('zlib'), 'phar ve zlib eklentileri gerekir.');
@@ -453,6 +513,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (! is_dir($ROOT.'/'.$d)) {
                 @mkdir($ROOT.'/'.$d, 0775, true);
             }
+        }
+        if ($MODE !== 'classic') {
+            $rel = $MODE === 'inside' ? '..' : '../'.basename($PUBLIC);
+            file_put_contents($ROOT.'/bootstrap/public-path', $rel."\n");
         }
         rrmdir($STATE.'/src');
         @unlink($file);
@@ -596,7 +660,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         // Gerçek public/ içeriğini yerine koy (install.php hariç), sonra optimize ve kilit.
         if (is_dir($STATE.'/public-staged')) {
-            merge_move($STATE.'/public-staged', $ROOT.'/public', ['install.php']);
+            merge_move($STATE.'/public-staged', $PUBLIC, ['install.php']);
+        }
+        if ($MODE !== 'classic' && ! patch_index($PUBLIC.'/index.php', $APP_REL)) {
+            out(['ok' => false, 'error' => 'index.php yolları uygulama klasörüne çevrilemedi: '.$PUBLIC.'/index.php']);
         }
         sh($php.' artisan optimize', $ROOT);
         @mkdir(dirname($LOCK), 0775, true);
@@ -617,6 +684,8 @@ $guessUrl = $scheme.'://'.(isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] 
 $authed = ! empty($_SESSION['auth']);
 $cfg = json_encode([
     'csrf' => $_SESSION['csrf'], 'authed' => $authed, 'writable' => $root_writable, 'url' => $guessUrl,
+    'mode' => $MODE, 'keyHint' => $ROOT !== null ? ($MODE === 'inside' ? basename($PUBLIC).'/' : '').basename($ROOT).'/.install/key' : '',
+    'publicDir' => basename($PUBLIC),
     'modules' => array_map(function ($m) {
         return ['label' => $m[0], 'on' => (bool) $m[2], 'requires' => $m[3]];
     }, modules()),
@@ -678,8 +747,11 @@ async function poll(name, logEl){
 }
 
 function s0(){
-  if (!C.writable) return view(`<div class="card"><div class="err" style="display:block">Bu klasörün bir üstüne yazılamıyor. Web sunucusunun kullanıcısına (ör. <code>www-data</code>) yazma izni verin, örneğin sunucuda:<br><code>sudo chown -R www-data: "$(dirname "$PWD")"</code><br>sonra sayfayı yenileyin.</div></div>`);
-  view(`<div class="card"><p>Kurulum anahtarı, <b>public klasörünün bir üstündeki</b> <code>.install/key</code> dosyasındadır (dosya yöneticisi veya <code>cat</code> ile okuyun). Kurulum bitince bu klasör silinir.</p>
+  if (!C.writable) return view(`<div class="card"><div class="err" style="display:block">${C.mode==='classic'
+    ? 'Bu klasörün bir üstüne yazılamıyor. Web sunucusunun kullanıcısına (ör. <code>www-data</code>) yazma izni verin, örneğin sunucuda:<br><code>sudo chown -R www-data: "$(dirname "$PWD")"</code><br>sonra sayfayı yenileyin.'
+    : 'Ne belge kökünün bir üstüne (ev dizini) ne de belge kökünün içine uygulama klasörü açılabildi. Ev dizininde <code>portal</code> adlı, boş olmayan bir klasör varsa onu yeniden adlandırın ya da silin; klasör izinlerini de denetleyip sayfayı yenileyin.'}</div></div>`);
+  const where = C.mode==='classic' ? '<b>public klasörünün bir üstündeki</b> <code>.install/key</code> dosyasındadır' : `<code>${esc(C.keyHint)}</code> dosyasındadır` + (C.mode==='shared' ? ' (ev dizininizde, <code>'+esc(C.publicDir)+'</code> klasörünün yanında)' : '');
+  view(`<div class="card"><p>Kurulum anahtarı, ${where} (dosya yöneticisi veya <code>cat</code> ile okuyun). Kurulum bitince bu klasör silinir.</p>
   <label>Kurulum anahtarı</label><input type="text" id="key" autocomplete="off" autofocus>
   <div class="err" id="err" style="display:none"></div><button id="go">Devam</button></div>`);
   $('#go').onclick = async () => { const r = await api('auth',{key:$('#key').value}); r.ok ? go(1) : showErr(r.error); };
@@ -698,7 +770,7 @@ async function s1(){
 }
 
 function s2(){
-  view(`<div class="card"><h3>Uygulama</h3><p>Uygulama GitHub'dan (<code><?= e(REPO) ?></code>) indirilir, bir üst klasöre açılır ve <code>composer install</code> çalıştırılır. Birkaç dakika sürebilir.</p>
+  view(`<div class="card"><h3>Uygulama</h3><p>Uygulama GitHub'dan (<code><?= e(REPO) ?></code>) indirilir, <?= e($ROOT !== null ? $ROOT : '') ?> klasörüne açılır<?= $MODE === 'classic' ? '' : ', <code>public/</code> içeriği bu belge köküne konur' ?> ve <code>composer install</code> çalıştırılır. Birkaç dakika sürebilir.</p>
   <div class="err" id="err" style="display:none"></div><pre id="log" style="display:none"></pre><button id="go">Başlat</button></div>`);
   $('#go').onclick = async () => {
     const b = $('#go'), log = $('#log'); b.disabled = true; log.style.display='block'; showErr('');
@@ -761,7 +833,7 @@ async function s4(){
 function s5(){
   const f = window.__done, php = esc(f.php), root = esc(f.root);
   view(`<div class="card"><h3 class="okmsg">Kurulum tamamlandı</h3>
-  <p>Sahip hesabınızla <a href="/login">giriş yapın</a>. ${f.removed?'Sihirbaz silindi.':'<b>Güvenlik için <code>public/install.php</code> dosyasını silin.</b>'}</p>
+  <p>Sahip hesabınızla <a href="/login">giriş yapın</a>. ${f.removed?'Sihirbaz silindi.':'<b>Güvenlik için <code>install.php</code> dosyasını silin.</b>'}</p>
   <h4>Son iki iş (sunucuda)</h4>
   <p>Zamanlayıcı (cron, dakikada bir):</p><pre>* * * * * cd ${root} &amp;&amp; ${php} artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</pre>
   <p>E-posta kuyruğu (cron ile; kalıcı worker kurabiliyorsanız <code>deploy/portal-queue.service</code> daha iyidir):</p><pre>* * * * * cd ${root} &amp;&amp; ${php} artisan queue:work database --stop-when-empty --max-time=55 &gt;&gt; /dev/null 2&gt;&amp;1</pre>

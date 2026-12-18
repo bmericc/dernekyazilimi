@@ -16,6 +16,19 @@ $app = new Illuminate\Foundation\Application(
 );
 
 /*
+| Belge kökü uygulama klasörünün dışındaysa (paylaşımlı hostingde public_html),
+| kurulum sihirbazı `bootstrap/public-path` dosyasına public klasörünün uygulama
+| köküne göre yolunu yazar (ör. `../public_html`). Yoksa Laravel'in varsayılanı geçerlidir.
+*/
+if (is_file($publicPathFile = __DIR__.'/public-path')) {
+    $publicPath = trim((string) file_get_contents($publicPathFile));
+
+    if ($publicPath !== '' && ($resolved = realpath(dirname(__DIR__).'/'.$publicPath))) {
+        $app->usePublicPath($resolved);
+    }
+}
+
+/*
 |--------------------------------------------------------------------------
 | Bind Important Interfaces
 |--------------------------------------------------------------------------
