@@ -1,4 +1,18 @@
-# Kurulum Aşamaları
+# Kurulum
+
+## Kurulum sihirbazı (önerilen)
+
+Sunucuda yalnızca `public/install.php` dosyası yeterlidir.
+
+1. Web sunucusunun belge kökünü bir klasöre (ör. `/var/www/portal/public`) bağlayın ve `install.php` dosyasını oraya koyun.
+2. Web sunucusunun kullanıcısı o klasörün **bir üstüne** yazabilmeli: `sudo chown -R www-data: /var/www/portal`.
+3. Tarayıcıdan `https://alanadi/install.php` açın. Kurulum anahtarı, `public` klasörünün bir üstündeki `.install/key` dosyasındadır.
+4. Sihirbaz uygulamayı GitHub'dan indirir, açar, `composer install` çalıştırır (sunucuda composer yoksa `composer.phar`'ı kendisi indirir ve imzasını doğrular), `.env`'i yazar, veritabanını kurar ve ilk Sahip hesabını açar. Bitince kendini siler.
+5. Sunucuda PHP 8.4 (web ve komut satırı), `intl`, `gd`, `pdo_mysql`, `mbstring`, `openssl`, `curl`, `fileinfo` gerekir; sihirbaz bunları denetler.
+6. Sihirbazın son ekranındaki cron satırlarını (zamanlayıcı ve kuyruk) ekleyin.
+
+## Elle kurulum
+
 
 * terminal açılır
 
