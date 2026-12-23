@@ -2,6 +2,7 @@
 
 namespace Modules\Correspondence\Support;
 
+use BahriCanli\EYazisma\Cades\CadesProfilDenetleyici;
 use BahriCanli\EYazisma\Denetim\ImzaciDenetimi;
 use BahriCanli\EYazisma\Denetim\ImzaDenetleyici;
 use BahriCanli\EYazisma\Denetim\SertifikaDenetleyici;
@@ -47,17 +48,22 @@ class SignatureCheck
      */
     private function run(string $signature, string $content): array
     {
-        $checker = new ImzaDenetleyici(SertifikaDenetleyici::dizinden(__DIR__.'/../resources/trusted-roots', $this->http));
+        $roots = SertifikaDenetleyici::dizinden(__DIR__.'/../resources/trusted-roots', $this->http);
+        $checker = new ImzaDenetleyici($roots);
 
         try {
-            $signers = array_map(fn (ImzaciDenetimi $signer) => [
+            $denetimler = $checker->denetle($signature, $content);
+            $profiller = CadesProfilDenetleyici::incele($signature, $roots);
+
+            $signers = array_map(fn (ImzaciDenetimi $signer, int $index) => [
                 'name' => $signer->sertifika->adSoyad,
                 'issuer' => $signer->sertifika->yayinci,
                 'valid' => $signer->sertifikaDenetimi->gecerli(),
                 'summary' => $signer->sertifikaDenetimi->ozet(),
                 'time' => $signer->damga?->zaman->format(DATE_ATOM),
+                'profile' => $profiller[$index]?->ulasilan()->value,
                 'notes' => array_values(array_unique([...$signer->sertifikaDenetimi->hatalar, ...$signer->hatalar])),
-            ], $checker->denetle($signature, $content));
+            ], $denetimler, array_keys($denetimler));
 
             return ['signers' => $signers, 'error' => null];
         } catch (EYazismaException $exception) {

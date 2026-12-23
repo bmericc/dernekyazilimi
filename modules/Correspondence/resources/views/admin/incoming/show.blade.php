@@ -104,6 +104,13 @@
                                     <div class="small mb-2">
                                         <div class="fw-medium">{{ $label }}: {{ $signer['name'] }}
                                             <span class="badge {{ $signer['valid'] ? 'bg-success' : 'bg-warning text-dark' }}">{{ $signer['valid'] ? 'Sertifika geçerli' : 'Denetimden geçmedi' }}</span>
+                                            @if ($signer['profile'] ?? null)
+                                                <span class="badge bg-blue-lt">{{ match ($signer['profile']) {
+                                                    'bes' => 'BES', 'epes' => 'EPES', 't' => 'T', 'c' => 'C',
+                                                    'x' => 'X', 'x-uzun' => 'X Long', 'a' => 'A',
+                                                    default => 'Kanıtlanmadı',
+                                                } }}</span>
+                                            @endif
                                         </div>
                                         <div class="text-secondary">{{ $signer['summary'] }} · {{ $signer['issuer'] }}</div>
                                         @if ($signer['time'])

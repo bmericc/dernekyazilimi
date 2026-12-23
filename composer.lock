@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "135bc44be0e67ef478766e7663d32760",
+    "content-hash": "7463aba7d0137a0c23feb88ecfb1b46f",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -63,16 +63,16 @@
         },
         {
             "name": "bahricanli/eyazisma",
-            "version": "0.3.1",
+            "version": "0.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bahricanli/eyazisma.git",
-                "reference": "6151b20c29d6559c60e26778792e735f4dea585d"
+                "reference": "c470927e27ff5f7769fef980fca96c1718965fe3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bahricanli/eyazisma/zipball/6151b20c29d6559c60e26778792e735f4dea585d",
-                "reference": "6151b20c29d6559c60e26778792e735f4dea585d",
+                "url": "https://api.github.com/repos/bahricanli/eyazisma/zipball/c470927e27ff5f7769fef980fca96c1718965fe3",
+                "reference": "c470927e27ff5f7769fef980fca96c1718965fe3",
                 "shasum": ""
             },
             "require": {
@@ -130,9 +130,15 @@
             ],
             "support": {
                 "issues": "https://github.com/bahricanli/eyazisma/issues",
-                "source": "https://github.com/bahricanli/eyazisma/tree/v0.3.1"
+                "source": "https://github.com/bahricanli/eyazisma/tree/v0.5.1"
             },
-            "time": "2026-12-08T18:54:19+00:00"
+            "funding": [
+                {
+                    "url": "https://github.com/bmericc",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-23T12:52:46+00:00"
         },
         {
             "name": "bahricanli/netgsm",
@@ -10375,10 +10381,5 @@
         "php": "^8.4"
     },
     "platform-dev": {},
-    "platform-overrides": {
-        "php": "8.4.25",
-        "ext-intl": "8.4.25",
-        "ext-gd": "8.4.25"
-    },
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }

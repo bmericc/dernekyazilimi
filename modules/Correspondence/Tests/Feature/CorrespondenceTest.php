@@ -973,6 +973,9 @@ class CorrespondenceTest extends TestCase
         $this->assertStringStartsWith('%PDF-', Storage::disk('local')->get($document->letterPath()));
         $this->assertSame($package, Storage::disk('local')->get($document->file_path));
 
+        // The CAdES profile each signer reached is reported alongside the certificate check.
+        $this->assertNotEmpty($document->findings['signatures']['signature']['signers'][0]['profile']);
+
         $this->actingAs($owner)->get("/admin/correspondence/incoming/{$document->id}")->assertOk()->assertSee('AYŞE YILMAZ')->assertSee('Paketin yapısı ve özet değerleri geçerli')->assertSee('Denetimden geçmedi')->assertSee('güvenilir kökler arasında değil')->assertSee('.eyp indir');
         $this->actingAs($owner)->get("/admin/correspondence/incoming/{$document->id}/file")->assertOk()->assertDownload('gelen.eyp');
 
