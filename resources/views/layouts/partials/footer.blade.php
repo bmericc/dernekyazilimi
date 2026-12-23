@@ -14,7 +14,7 @@
                 </div>
             @endif
             <div class="col-lg-auto ms-lg-auto text-secondary">
-                {{ $organization->name() }} portalı özgür yazılımdır. <a href="{{ $organization->sourceUrl() }}">Kaynak kodu</a>
+                {{ $organization->name() }} portalı özgür yazılımdır. <a href="{{ $organization->sourceUrl() }}">Kaynak kodu</a> · v{{ $appVersion }}
             </div>
         </div>
     </div>

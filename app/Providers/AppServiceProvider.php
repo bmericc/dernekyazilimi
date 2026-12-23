@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\AppVersion;
 use App\Support\Organization;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -57,5 +58,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Every view reads the association's name, logo and contact details here.
         View::share('organization', $this->app->make(Organization::class));
+
+        // The footer shows which release of the software is running.
+        View::share('appVersion', AppVersion::current());
     }
 }
