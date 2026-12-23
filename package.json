@@ -29,8 +29,8 @@
     "lodash": "^4.17.19",
     "postcss": "^8.5.35",
     "resolve-url-loader": "^5.0.0",
-    "sass": "^1.66.1",
-    "sass-loader": "^17.1.1",
+    "sass": "^2.2.0",
+    "sass-loader": "^17.2.0",
     "webpack": "5.105.4"
   },
   "dependencies": {
