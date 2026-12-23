@@ -1923,16 +1923,16 @@
         },
         {
             "name": "laminas/laminas-server",
-            "version": "2.20.0",
+            "version": "2.20.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laminas/laminas-server.git",
-                "reference": "6fa7bbaf1a3629e38ffdaf1840aef99544c90313"
+                "reference": "222d33d9536edc65e7c0144c0ba50796fc217678"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laminas/laminas-server/zipball/6fa7bbaf1a3629e38ffdaf1840aef99544c90313",
-                "reference": "6fa7bbaf1a3629e38ffdaf1840aef99544c90313",
+                "url": "https://api.github.com/repos/laminas/laminas-server/zipball/222d33d9536edc65e7c0144c0ba50796fc217678",
+                "reference": "222d33d9536edc65e7c0144c0ba50796fc217678",
                 "shasum": ""
             },
             "require": {
@@ -1981,7 +1981,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-11-16T22:21:05+00:00"
+            "time": "2026-12-15T00:22:42+00:00"
         },
         {
             "name": "laminas/laminas-stdlib",
@@ -2104,16 +2104,16 @@
         },
         {
             "name": "laminas/laminas-xmlrpc",
-            "version": "3.2.0",
+            "version": "3.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laminas/laminas-xmlrpc.git",
-                "reference": "c02ae835e7b022508e370c2c17fddb38e2e47d22"
+                "reference": "cd6e708e69ad9d2785bd0b8aa3ef6b3f13d32837"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laminas/laminas-xmlrpc/zipball/c02ae835e7b022508e370c2c17fddb38e2e47d22",
-                "reference": "c02ae835e7b022508e370c2c17fddb38e2e47d22",
+                "url": "https://api.github.com/repos/laminas/laminas-xmlrpc/zipball/cd6e708e69ad9d2785bd0b8aa3ef6b3f13d32837",
+                "reference": "cd6e708e69ad9d2785bd0b8aa3ef6b3f13d32837",
                 "shasum": ""
             },
             "require": {
@@ -2176,7 +2176,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-11-25T17:38:28+00:00"
+            "time": "2026-12-15T00:28:53+00:00"
         },
         {
             "name": "laravel/framework",
